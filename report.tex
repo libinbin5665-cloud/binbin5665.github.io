@@ -1,0 +1,271 @@
+\documentclass[UTF8,fontset=windows,zihao=-4]{ctexart}
+\usepackage[a4paper,margin=2.1cm,headheight=15pt]{geometry}
+\usepackage{graphicx,booktabs,longtable,tabularx,array,amsmath,xcolor,fancyhdr,enumitem,listings}
+\usepackage{xurl}
+\usepackage[unicode,colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{183849}\definecolor{teal}{HTML}{087F8C}
+\definecolor{paper}{HTML}{F1F6F5}
+\hypersetup{pdftitle={李彬彬：个人主页与乳腺肿瘤分类数据分析课程报告},pdfauthor={李彬彬}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small 李彬彬｜Python 医学数据分析}\fancyhead[R]{\small 课程报告}\fancyfoot[C]{\thepage}
+\linespread{1.08}\emergencystretch=3em\setlength{\parskip}{.2em}\setlength{\parindent}{2em}
+\setlist{nosep,leftmargin=2em}\renewcommand{\arraystretch}{1.22}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,rulecolor=\color{teal},columns=fullflexible,showstringspaces=false}
+\newcommand{\fig}[3]{\begin{figure}[htbp]\centering\includegraphics[width=#2\linewidth]{figures/#1.pdf}\caption{#3}\end{figure}}
+\begin{document}
+\begin{titlepage}
+\vspace*{1.2cm}\noindent{\color{teal}\large PYTHON · MEDICAL DATA SCIENCE}\par
+\vspace{.8cm}\noindent{\Huge\bfseries 个人学术主页与\\[.3cm]医学数据分析课程报告}\par
+\vspace{.65cm}\noindent{\Large 基于 WDBC 数据的乳腺肿瘤良恶性分类\\[.2cm]——逻辑回归与随机森林的比较}\par
+\vspace{1cm}
+\begin{tabular}{@{}ll}姓名 & 李彬彬\\当前单位 & 北京大学第二临床医学院\\教育背景 & 山东中医药大学，中医学八年制本硕连读\\专业方向 & 中医内科学（呼吸与危重症）\\完成日期 & 2026 年 12 月 1 日\end{tabular}
+\vspace{.85cm}
+\subsection*{摘要}
+本报告围绕个人学术成果展示和公开医学数据分析两个任务展开。第一部分构建个人学术主页，展示教育经历、研究方向、科研项目与课程作品，并链接交互式项目展示页。第二部分使用 WDBC 公开数据的 569 条样本及 30 个细胞核形态特征，完成数据读取、质量审计、统计分析、预测建模和可视化。固定随机种子进行 80\%/20\% 分层划分，在 455 条训练样本内以五折交叉验证选择超参数和模型，再在 114 条测试样本上评估。
+
+按交叉验证 ROC-AUC 选择的逻辑回归模型，测试集 ROC-AUC 为 0.996，95\% 分层 Bootstrap 区间为 [0.986, 1.000]；准确率为 96.49\%，灵敏度为 92.86\%，特异度为 98.61\%。默认阈值 0.50 下存在 3 个假阴性和 1 个假阳性。两模型测试 AUC 的配对 Bootstrap 差异区间包含 0，不能据此声称某模型具有统计学优势。结果仅支持对该公开数据集的内部分类表现作出评价。
+
+\noindent\textbf{关键词：}Python；WDBC；逻辑回归；随机森林；交叉验证；模型评估
+\vfill\noindent 个人主页：\url{https://libinbin5665-cloud.github.io/binbin5665.github.io}\\项目展示：\url{https://libinbin5665-cloud.github.io/binbin5665.github.io/project.html}
+\end{titlepage}
+\tableofcontents\newpage
+\section{第一部分：个人学术主页}
+\subsection{主页定位与个人简介}
+主页以“医学研究与数据分析”为定位，采用中文为主、英文研究关键词为辅的学术展示形式。主页展示当前单位、教育经历、研究方向、科研项目与课程作品。
+
+李彬彬现单位为北京大学第二临床医学院。此前在山东中医药大学完成中医学八年制本硕连读学习，本科阶段为 2018 年 9 月至 2023 年 9 月，专业型硕士阶段为 2023 年 9 月至 2026 年 6 月，研究方向为中医内科学（呼吸与危重症）。研究经历主要涉及非小细胞肺癌、中药抗肿瘤机制、肿瘤免疫微环境以及公开数据库分析。课程数据分析作为独立作品展示。
+\subsection{页面内容与结构}
+\noindent\begin{tabularx}{\linewidth}{@{}p{2.8cm}X@{}}\toprule
+模块 & 展示内容与作用\\\midrule
+首页 & 姓名、当前单位、研究方向及课程项目入口\\
+教育经历 & 本科与硕士阶段时间线，专业及学校\\
+研究工作 & NSCLC 肿瘤免疫、TREM2 相关课题、组学与中医证候研究\\
+研究方法 & 细胞及分子实验、组学分析、TCGA/GEO/NHANES、统计分析\\
+课程作品 & WDBC 项目介绍、测试指标、项目页及 PDF 下载入口\\
+资源与联系 & GitHub 账号入口；课程分析代码、数据及报告资源\\\bottomrule
+\end{tabularx}
+\subsection{访问方式与实现}
+主页地址：\url{https://libinbin5665-cloud.github.io/binbin5665.github.io}。项目地址：\url{https://libinbin5665-cloud.github.io/binbin5665.github.io/project.html}。采用 HTML、CSS 与原生 JavaScript 构建静态页面；使用响应式网格适配桌面和移动端，提供锚点导航和清晰的键盘焦点。无须访问者注册即可阅读公开课程内容。GitHub 账号为 \href{https://github.com/libinbin5665-cloud}{libinbin5665-cloud}；网站通过 GitHub Pages 托管，源码与报告同时提供本地副本。
+
+界面以浅灰白底色、深蓝正文和青绿色强调色组织信息。主页首先说明作者背景，再展示研究工作，最后引导访问课程项目。项目页通过模型切换和阈值滑块展示分析结果，帮助访问者理解分类指标，而非只浏览静态图片。
+\newpage
+\section{第二部分：数据分析报告}
+\subsection{研究背景、问题与分析计划}
+乳腺肿块细针穿刺图像中的细胞核形态可用于研究良恶性分类。本课程项目关注三个问题：不同诊断组的形态特征是否存在差异；线性分类模型与树模型在保留测试集上的表现如何；在固定模型下改变分类阈值，会如何改变误判构成。
+
+本研究为公开基准数据的回顾性二分类分析，结局为已有诊断标签。特征来自已经完成的细针穿刺影像，不是普通人群筛查前可获得的风险因子，因此本报告讨论的是“给定形态特征后的诊断标签分类”，不将其解释为未来发病风险预测。
+
+分析方案包括：先固定训练/测试划分；仅在训练集进行统计检验与关联模型拟合；对全部 30 个特征建立预测模型；通过训练集内五折交叉验证调参，以平均 ROC-AUC 选择模型；最后报告保留测试集的区分度、阈值指标、概率误差和校准表现。报告中的主结果固定使用 0.50 阈值，未根据测试结果调整阈值。
+\subsection{数据来源与读取（10 分）}
+数据为 UCI Machine Learning Repository 的 Breast Cancer Wisconsin (Diagnostic)，DOI：\href{https://doi.org/10.24432/C5DW2B}{10.24432/C5DW2B}，采用 CC BY 4.0 许可。数据由 scikit-learn 的 \path{load_breast_cancer(as_frame=True)} 读取其随包副本，导出为 CSV，再使用 \texttt{pandas.read\_csv} 读取并开展分析\cite{uci,sklearn}。本项目未使用 PIC 数据；课程允许选择其他感兴趣的数据。
+
+数据包含 569 条观测，其中良性 357 条、恶性 212 条，恶性比例为 37.26\%。共有 30 个数值特征，分别来自 10 个基础形态指标的均值（mean）、标准误（error）和 worst 汇总值。worst 表示最大的三个测量值的均值，不是后续时间点。随包数据不含原始患者 ID，本项目生成 \texttt{row\_id} 作为本地行标识，绝不进入预测模型。
+\begin{lstlisting}[language=Python]
+dataset = load_breast_cancer(as_frame=True)
+raw = dataset.data.copy()
+raw['malignant'] = (dataset.target == 0).astype(int)
+raw.to_csv('data/wdbc.csv', index=False)
+df = pd.read_csv('data/wdbc.csv')
+\end{lstlisting}
+原始随包标签 0 表示恶性、1 表示良性。分析统一重编码为 \textbf{恶性 = 1、良性 = 0}；因此灵敏度、精确率和 AP 的正类均为恶性。保存 CSV 的 SHA-256 校验值、软件版本、划分标记和逐行预测，以支持追溯。
+\newpage
+\subsection{数据预处理（10 分）}
+\noindent\begin{tabularx}{\linewidth}{@{}p{2.8cm}X@{}}\toprule
+项目 & 审计结果与处理\\\midrule
+样本与特征 & 569 行；30 个预测特征，1 个行标识，1 个结局列\\
+缺失与非有限值 & 特征缺失值为 0；所有数值均有限，未删除样本\\
+重复检查 & 行标识无重复；30 个特征完全相同的重复记录为 0\\
+异常值 & 训练集按任一特征的 1.5 IQR 规则标记 135 行，仅标记、全部保留\\
+训练集 & 455 条：良性 285 条，恶性 170 条\\
+测试集 & 114 条：良性 72 条，恶性 42 条\\
+特征处理 & 逻辑回归：中位数填补器 + 标准化；随机森林：中位数填补器\\\bottomrule
+\end{tabularx}
+
+\textbf{不盲目删除极端值。}细胞核尺寸等较大的观测值可能对应真实恶性形态。1.5 IQR 仅用于识别需要关注的记录，没有原始影像与数据录入证据，不能将其直接判定为错误，因此不作截尾、缩尾或剔除。该规则在训练集上计算，未利用测试集决定处理策略。
+
+\textbf{先划分，再拟合处理器。}使用 \path{train_test_split}，设定 test\_size=0.2、stratify=y 和 random\_state=42。中位数填补和标准化均放入 \texttt{Pipeline}，由每个交叉验证训练折独立拟合；验证折、测试集只接受 transform。当前数据没有缺失值，因此填补器实际未改变观测。
+
+逻辑回归对特征尺度敏感，训练折内计算 $z_j=(x_j-\mu_j)/s_j$。树模型使用基于阈值的切分，不作标准化。未采用过采样、SMOTE 或类别权重，因为恶性占比约 37\%，类别不平衡程度有限；通过灵敏度、特异度和 PR 指标分别评价两类表现。
+\subsection{预处理代码要点}
+\begin{lstlisting}[language=Python]
+pipe = make_pipeline(
+    SimpleImputer(strategy='median'),
+    StandardScaler(),
+    LogisticRegression(max_iter=5000, random_state=42)
+)
+cv = StratifiedKFold(5, shuffle=True, random_state=42)
+search = GridSearchCV(pipe,
+    {'logisticregression__C': [0.01, 0.1, 1, 10]},
+    scoring='roc_auc', cv=cv, refit=True)
+search.fit(X_train, y_train)
+\end{lstlisting}
+标准化仅调整尺度，不解除多重共线性。后续预测逻辑回归使用 L2 正则化；关联分析则预设三个形态指标，避免把全部高度相关特征一并用于系数解释。
+\newpage
+\subsection{统计分析（20 分）}
+\subsubsection{描述统计与组间比较}
+全部推断性统计在 455 条训练样本中进行。连续变量以中位数和四分位间距 $[Q_1,Q_3]$ 描述；采用双侧 Mann--Whitney U 检验比较两组分布，并对 30 次检验使用 Benjamini--Hochberg 方法控制 FDR\cite{fdr}。报告 $q$ 值及秩二列相关系数 $r_{rb}=2U/(n_Mn_B)-1$；正值表示恶性组倾向于更大。该检验反映分布/排序差异，只有在额外分布假设成立时才可简单解释为中位数差异。
+
+以预先指定的三个指标为例，良性与恶性组的 mean radius 分别为 12.2 [11.1, 13.4] 和 17.4 [15.2, 19.7]；mean texture 为 17.5 [15.3, 20.0] 和 21.5 [19.2, 23.9]；mean smoothness 为 0.0898 [0.0822, 0.1] 和 0.103 [0.0943, 0.111]（精确值见附表）。30 项比较中共有 27 项在 $q<0.05$ 下达到统计学显著。完整结果见附录 A；检验结果不用于预测特征筛选。
+\fig{distributions}{1}{训练集三个预设形态指标的组间分布。箱体表示四分位间距，线为中位数，点为箱线图规则下的极端值，未剔除这些观测。}
+\subsubsection{相关性分析}
+对训练集 10 个 mean 特征计算 Spearman 相关系数。半径、周长、面积存在明显相关，符合几何尺寸指标的共同信息来源。高度相关意味着解释系数和重要性时应考虑信息共享，不能将每一项都当作独立生物学机制。下一页给出相关矩阵；完整建模仍保留全部 30 项，由正则化约束线性模型复杂度。
+\newpage
+\fig{correlation}{.76}{训练集 10 个 mean 特征的 Spearman 相关矩阵。颜色仅描述样本相关，不表示因果关系。}
+\subsubsection{预设三变量关联模型}
+在分析代码中预设 mean radius、mean texture、mean smoothness，分别代表尺寸、纹理与轮廓局部变化，用训练集总体标准差进行标准化，拟合不带正则化的多变量 Logit 关联模型。该模型用于描述条件关联，与使用全部 30 项的预测逻辑回归分开。
+\begin{equation}
+\log\frac{P(Y=1)}{1-P(Y=1)}=\beta_0+\beta_1z_{radius}+\beta_2z_{texture}+\beta_3z_{smoothness}.
+\end{equation}
+\begin{table}[htbp]\centering\small\caption{训练集关联模型：每增加一个训练集标准差的优势比}\begin{tabular}{@{}lrrr@{}}\toprule 指标 & OR & 95\% Wald 区间 & $p$\\\midrule
+mean radius & 160.51 & [46.15, 558.32] & 1.41e-15 \\
+mean texture & 6.05 & [3.36, 10.89] & 2.09e-09 \\
+mean smoothness & 9.24 & [4.90, 17.43] & 6.80e-12 \\
+\bottomrule\end{tabular}\end{table}
+半径的 OR 较大且区间很宽，反映该样本中的强区分能力及系数不稳定性；OR 不是风险比，也不能解释为未来患癌概率增加倍数。模型没有年龄、病理亚型或采样条件等协变量，不能充分控制混杂。三项检验采用名义 $p$ 值，属于预设的探索性分析。
+\newpage
+\fig{odds}{.9}{三变量关联模型的 OR 及 95\% Wald 区间，横轴使用对数尺度。}
+\subsection{预测模型建立（10 分）}
+\subsubsection{模型与参数搜索}
+建立两类模型并设置简单基线。基线对所有测试样本输出训练集恶性比例 $170/455$，在 0.50 阈值下全部预测为良性；它提供无特征信息时的对照。
+
+\textbf{逻辑回归：}使用全部 30 项，经训练折标准化后进行 L2 正则化，搜索 $C\in\{0.01,0.1,1,10\}$，最大迭代次数 5000。较小的 $C$ 表示较强的正则化。五折交叉验证最优 $C=1$。
+
+\textbf{随机森林：}固定 400 棵树，搜索最大深度为不限或 5、叶节点最小样本数为 1 或 3，共 4 组参数；其他参数采用所记录版本的默认值。五折交叉验证最优最大深度为 5，叶节点最小样本数为 1。
+
+两模型使用同一组分层五折，随机种子为 42。每组超参数以平均验证 ROC-AUC 排序，获得各模型最佳设置；再依据两个最佳设置的交叉验证均值选出最终展示模型，并在完整训练集重新拟合。所有超参数组合的逐折得分保存在 CSV。
+\begin{table}[htbp]\centering\caption{训练集内调参与模型选择}\begin{tabular}{@{}lcc@{}}\toprule 模型 & 五折验证 AUC 均值 & 折间标准差\\\midrule
+逻辑回归 & 0.9958 & 0.0047\\随机森林 & 0.9881 & 0.0069\\\bottomrule\end{tabular}\end{table}
+据此选择逻辑回归作为课程展示模型。验证折同时参与超参数选择，因此最佳交叉验证均值可能有选择乐观偏倚；它不作为最终泛化性能估计，泛化表现另由保留测试集评价\cite{cv}。未进行嵌套交叉验证，也未根据测试指标再次修改模型。
+\newpage
+\subsection{预测模型评估与可视化（20 分）}
+\subsubsection{评价指标与不确定性}
+正类为恶性。报告 ROC-AUC、平均精确率 AP、准确率、灵敏度、特异度、精确率、F1 及 Brier 分数。AP 是 sklearn 的阶梯加权平均精确率，不以梯形法 PR 曲线下面积替代。主阈值指标均使用预测概率 $\geq 0.50$ 判为恶性。
+\begin{align}
+\mathrm{Sensitivity}&=TP/(TP+FN),&\mathrm{Specificity}&=TN/(TN+FP),\\
+\mathrm{Brier}&=\frac1n\sum_{i=1}^n(p_i-y_i)^2.&
+\end{align}
+\begin{table}[htbp]\centering\caption{保留测试集表现（$n=114$，阈值 0.50）}\begin{tabular}{@{}lrrr@{}}\toprule 指标 & 逻辑回归 & 随机森林 & 常数概率基线\\\midrule
+ROC-AUC & 0.996 & 0.995 & 0.500 \\
+AP & 0.994 & 0.992 & 0.368 \\
+准确率 & 0.965 & 0.965 & 0.632 \\
+灵敏度 & 0.929 & 0.905 & 0.000 \\
+特异度 & 0.986 & 1.000 & 1.000 \\
+精确率 & 0.975 & 1.000 & 0.000 \\
+F1 & 0.951 & 0.950 & 0.000 \\
+Brier 分数 & 0.021 & 0.032 & 0.233 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[htbp]\centering\small\caption{测试集点估计及 95\% 分层 Bootstrap 区间}\begin{tabular}{@{}lll@{}}\toprule 指标 & 逻辑回归 & 随机森林\\\midrule
+ROC-AUC & 0.996 [0.986, 1.000] & 0.995 [0.984, 1.000] \\
+AP & 0.994 [0.981, 1.000] & 0.992 [0.977, 1.000] \\
+准确率 & 0.965 [0.930, 0.991] & 0.965 [0.930, 0.991] \\
+Brier 分数 & 0.021 [0.006, 0.042] & 0.032 [0.015, 0.055] \\
+\bottomrule\end{tabular}\end{table}
+在固定测试预测的条件下，分别从 72 个良性和 42 个恶性样本中有放回抽样，共 2000 次，随机种子为 2026。区间为 2.5\% 与 97.5\% 分位数；它不包含重新训练与模型选择的不确定性。两个模型使用相同的重抽样索引，AUC 差（逻辑回归减随机森林）为 0.0013，95\% 配对区间为 [-0.0060, 0.0096]，包含 0。
+
+灵敏度与特异度另报告 Wilson 二项区间：逻辑回归分别为 [0.810, 0.975] 和 [0.925, 0.998]；随机森林分别为 [0.779, 0.962] 和 [0.949, 1.000]。随机森林测试集无假阳性，但不能推断总体特异度恒为 100\%。
+\newpage
+\fig{roc_pr}{1}{保留测试集 ROC 与 PR 曲线。ROC 中虚线为随机排序参考；PR 中虚线为测试集恶性比例 0.368。}
+\subsubsection{区分度与错误构成}
+两模型的曲线均提示在该测试划分中具有较强区分能力，但 ROC-AUC 并不说明某个阈值下的漏诊数，也不能保证概率校准。逻辑回归在默认阈值下正确识别 39/42 个恶性及 71/72 个良性样本，出现 3 个假阴性、1 个假阳性；随机森林正确识别 38/42 个恶性和全部 72 个良性样本，出现 4 个假阴性、0 个假阳性。
+\fig{confusion}{1}{固定阈值 0.50 的混淆矩阵，行表示真实标签，列表示预测标签。}
+两模型准确率同为 110/114，但漏判构成不同，因此不能只报告准确率。若应用场景更重视减少假阴性，应预先规定可接受的灵敏度或成本，并在独立验证集选择阈值，再使用新的测试集评价。项目网页中的阈值操作仅演示这一权衡，不作为本报告的模型优化步骤。
+\newpage
+\subsubsection{概率误差与校准}
+\fig{calibration}{.85}{测试集五个等频分箱的校准曲线。横轴为各箱预测概率均值，纵轴为实际恶性比例。}
+逻辑回归和随机森林的 Brier 分数分别为 0.0213 和 0.0324，均低于常数概率基线的 0.2327。Brier 分数衡量总体概率误差，同时受区分度、校准及结局不确定性影响，不能把较低 Brier 分数直接等同于更好校准\cite{calibration}。本项目未进行测试集上的概率重校准。
+
+校准图以等频方式分为五箱，每箱约 22--23 条记录，箱内比例的抽样误差可能较大。极低或极高概率集中、样本量较小，均会使中间区间的可靠性难以精确判断。需要更大、独立且代表目标人群的样本，才能评价概率的实际可用性。
+\subsubsection{模型解释的边界}
+下一页对交叉验证选出的逻辑回归模型计算测试集置换重要性：逐项打乱特征，重复 30 次，观察 ROC-AUC 下降。它属于最终模型的事后描述，未用于筛选特征、调参或重新选择模型。误差棒为 30 次置换结果的标准差，而非总体重要性的置信区间。相关特征可互相替代，单项置换可能低估联合信息；重要性也不代表致病机制。
+\newpage
+\fig{importance}{.88}{最终展示模型的测试集置换重要性前十项；误差棒为重复置换的标准差。}
+\begin{table}[htbp]\centering\small\caption{置换重要性前六项}\begin{tabular}{@{}lrr@{}}\toprule 特征 & 平均 AUC 下降 & 置换标准差\\\midrule
+worst symmetry & 0.0102 & 0.0026 \\
+worst texture & 0.0101 & 0.0049 \\
+worst concavity & 0.0077 & 0.0025 \\
+worst concave points & 0.0030 & 0.0016 \\
+mean concave points & 0.0030 & 0.0023 \\
+mean concavity & 0.0028 & 0.0018 \\
+\bottomrule\end{tabular}\end{table}
+\subsection{讨论与局限}
+在固定划分下，带正则化的逻辑回归已经获得较高的区分度，随机森林没有呈现可靠的测试 AUC 优势。这提示对于这一规模较小、形态信息较集中的基准数据，简单模型可作为合理起点，而模型复杂度本身不能替代验证。
+
+本分析存在以下限制：（1）只有一次内部随机划分，测试集仅 114 条，42 个恶性病例使灵敏度区间较宽；（2）数据来自历史基准，样本和采集方式不代表现代多中心临床人群；（3）无年龄、中心、时间或完整原始患者标识，无法检验人群亚组公平性、时间漂移或同人多记录关系；（4）已获得形态特征后的标签分类，不能推断筛查效能、疾病进展或治疗获益；（5）关联分析未全面调整混杂，Wald OR 区间依赖模型假设；（6）无外部验证、前瞻性验证和决策曲线评估。
+
+后续应预注册分析流程，补充独立多中心验证，明确部署时点和输入获取流程，并依据临床目标在独立验证集确定阈值。课程网页用于教学结果展示，不用于个体诊断决策。
+\newpage
+\subsection{项目展示网页开发（10 分）}
+\textbf{访问地址：}\url{https://libinbin5665-cloud.github.io/binbin5665.github.io/project.html}。
+
+项目页从研究问题开始，依次展示数据概况、模型对比、ROC/PR 曲线、阈值演示、概率校准与解释。模型切换控件可选择逻辑回归或随机森林；阈值滑块在 0.05--0.95 之间调整，并用原测试集的固定预测概率实时重算 TP、TN、FP、FN、准确率、灵敏度和特异度。
+
+网页直接读取由分析结果生成的 JSON 数据，114 行测试概率与主报告完全对应，不在浏览器内重新训练。滑块初值为 0.50，重置按钮恢复该阈值；页面明确标注滑块是对既有测试集的探索，不将滑块结果作为独立验证结果或最优阈值。资源区提供 PDF、Python 代码、原始 CSV、完整统计表和结果文件下载。
+
+开发采用静态 HTML/CSS/JavaScript，无外部字体、外部图表 CDN 或服务器数据库依赖。主要图表来自 Python 计算与绘图。页面使用语义化结构、清晰表头、图片替代文本及输入控件标签，支持较窄屏幕下的单列显示。
+\subsection{可复现性与文件说明}
+主分析脚本为 \texttt{analysis.py}，依赖版本记录在 \texttt{requirements.txt}，运行环境记录在 \texttt{results/environment.json}。CSV 已随包提供，存在该文件时，脚本直接读取它；若移除 CSV，脚本使用 scikit-learn 随包数据重新导出。
+\begin{lstlisting}
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
+python analysis.py
+# PDF: use XeLaTeX twice, or compile with Tectonic
+xelatex report.tex
+xelatex report.tex
+\end{lstlisting}
+LaTeX 源文件采用 ctexart，图表同时保存为 PDF 与 PNG。中文字体优先使用 Windows 的宋体/黑体；在 Overleaf 或 Linux 中，将 \texttt{fontset=windows} 改为 \texttt{fontset=fandol} 后使用 XeLaTeX 编译。\texttt{report.tex} 已写入本次分析数值，重新运行分析后若更换数据或参数，需要同步更新报告文本和网页 JSON。
+
+划分文件为 \texttt{results/split.csv}，逐条预测为 \path{results/test_predictions.csv}，交叉验证搜索结果为两个 \texttt{cv\_*.csv}，统计检验表为 \texttt{statistics.csv}，校验值保存在 \texttt{audit.json}。预测模型未序列化，避免把特定版本的模型对象当作长期可移植结果。
+\subsection{结论}
+本报告完成个人学术主页和基于 WDBC 的可复现数据分析。训练集交叉验证选择逻辑回归；在保留测试集上，AUC 为 0.996、准确率为 96.49\%，但仍存在 3 个恶性假阴性。模型间差异存在不确定性，结果支持该公开基准数据上的教学分类演示，尚不足以支持临床应用或跨人群推广。
+\newpage
+\appendix
+\section{完整训练集统计比较}
+\noindent 数值列为中位数 [第 25 百分位数, 第 75 百分位数]；良性 $n=285$，恶性 $n=170$。$q$ 为对 30 个双侧检验作 BH 校正后的值。$r_{rb}$ 的方向按“恶性减良性”定义。
+\small
+\begin{longtable}{@{}p{3.45cm}p{3.0cm}p{3.0cm}rr@{}}
+\toprule 特征 & 良性 & 恶性 & $q$ & $r_{rb}$\\\midrule\endfirsthead
+\toprule 特征 & 良性 & 恶性 & $q$ & $r_{rb}$\\\midrule\endhead
+mean radius & 12.2 [11.1, 13.4] & 17.4 [15.2, 19.7] & 2.90e-54 & 0.874 \\
+mean texture & 17.5 [15.3, 20] & 21.5 [19.2, 23.9] & 6.31e-22 & 0.542 \\
+mean perimeter & 78.2 [71, 86.1] & 114 [100, 130] & 2.53e-56 & 0.891 \\
+mean area & 460 [380, 551] & 940 [714, 1.21e+03] & 2.54e-54 & 0.875 \\
+mean smoothness & 0.0898 [0.0822, 0.1] & 0.103 [0.0943, 0.111] & 7.26e-18 & 0.485 \\
+mean compactness & 0.0732 [0.0537, 0.0966] & 0.132 [0.109, 0.176] & 2.11e-39 & 0.739 \\
+mean concavity & 0.0371 [0.0203, 0.0594] & 0.149 [0.11, 0.203] & 2.47e-53 & 0.865 \\
+mean concave points & 0.0233 [0.015, 0.0325] & 0.0864 [0.0646, 0.106] & 1.15e-60 & 0.927 \\
+mean symmetry & 0.172 [0.158, 0.189] & 0.191 [0.175, 0.211] & 6.86e-13 & 0.404 \\
+mean fractal dimension & 0.0613 [0.0582, 0.0657] & 0.0616 [0.0567, 0.0673] & 7.98e-01 & -0.014 \\
+radius error & 0.259 [0.208, 0.348] & 0.547 [0.391, 0.764] & 1.12e-38 & 0.732 \\
+texture error & 1.13 [0.789, 1.49] & 1.15 [0.903, 1.43] & 6.29e-01 & 0.029 \\
+perimeter error & 1.87 [1.44, 2.4] & 3.68 [2.68, 5.37] & 9.64e-40 & 0.743 \\
+area error & 19.9 [15.3, 25.8] & 59.6 [36, 94] & 1.44e-50 & 0.842 \\
+smoothness error & 0.00647 [0.00517, 0.00832] & 0.00614 [0.00502, 0.00787] & 2.12e-01 & -0.072 \\
+compactness error & 0.0165 [0.0112, 0.0265] & 0.0279 [0.0191, 0.0388] & 7.15e-15 & 0.438 \\
+concavity error & 0.0186 [0.0115, 0.0303] & 0.037 [0.0272, 0.0496] & 7.74e-23 & 0.554 \\
+concave points error & 0.00906 [0.00634, 0.0118] & 0.0139 [0.0111, 0.0173] & 2.06e-24 & 0.574 \\
+symmetry error & 0.019 [0.0154, 0.0235] & 0.0178 [0.0143, 0.0218] & 4.46e-02 & -0.115 \\
+fractal dimension error & 0.00279 [0.00205, 0.0041] & 0.00374 [0.00267, 0.00478] & 1.67e-05 & 0.243 \\
+worst radius & 13.3 [12.1, 14.8] & 20.9 [17.9, 24] & 9.15e-62 & 0.938 \\
+worst texture & 22.9 [19.8, 26.8] & 29.5 [25.9, 32.9] & 1.65e-24 & 0.576 \\
+worst perimeter & 87 [78.4, 96.7] & 139 [121, 160] & 1.14e-62 & 0.947 \\
+worst area & 548 [454, 662] & 1.32e+03 [986, 1.73e+03] & 9.77e-62 & 0.936 \\
+worst smoothness & 0.123 [0.109, 0.137] & 0.144 [0.13, 0.157] & 3.49e-20 & 0.518 \\
+worst compactness & 0.171 [0.112, 0.232] & 0.355 [0.247, 0.448] & 8.19e-38 & 0.723 \\
+worst concavity & 0.142 [0.0793, 0.225] & 0.413 [0.331, 0.551] & 2.39e-49 & 0.831 \\
+worst concave points & 0.0743 [0.0536, 0.0985] & 0.183 [0.153, 0.211] & 1.54e-60 & 0.925 \\
+worst symmetry & 0.269 [0.244, 0.298] & 0.311 [0.28, 0.365] & 7.46e-18 & 0.484 \\
+worst fractal dimension & 0.0771 [0.0701, 0.0856] & 0.0869 [0.0774, 0.103] & 8.48e-12 & 0.384 \\
+\bottomrule\end{longtable}\normalsize
+\section{变量字典与数据归属}
+十个基础指标依次为 radius（半径）、texture（纹理/灰度标准差）、perimeter（周长）、area（面积）、smoothness（平滑度/局部半径变化）、compactness（紧致度）、concavity（凹陷程度）、concave points（凹点数量）、symmetry（对称性）和 fractal dimension（分形维数）。每项包括 mean、error 和 worst 三种汇总，共 30 项。数据说明没有为所有指标提供可直接用于临床的统一物理单位，因此图中使用“Feature value”，不擅自标注毫米。
+
+数据来源署名：Wolberg, W., Mangasarian, O., Street, N., \& Street, W. Breast Cancer Wisconsin (Diagnostic). UCI Machine Learning Repository. DOI: 10.24432/C5DW2B。原数据许可 CC BY 4.0；本项目对随包副本生成行标识、重新编码结局并进行统计分析，未改动形态特征的含义。该署名与许可信息随数据文件一并提供。
+\begin{thebibliography}{9}
+\bibitem{uci} UCI Machine Learning Repository. Breast Cancer Wisconsin (Diagnostic). \url{https://archive.ics.uci.edu/dataset/17/breast-cancer-wisconsin-diagnostic}. 访问日期：2026-11-26.
+\bibitem{sklearn} scikit-learn. load\_breast\_cancer. \url{https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_breast_cancer.html}. 访问日期：2026-11-26.
+\bibitem{cv} scikit-learn. Cross-validation: evaluating estimator performance. \url{https://scikit-learn.org/stable/modules/cross_validation.html}. 访问日期：2026-11-26.
+\bibitem{calibration} scikit-learn. Probability calibration. \url{https://scikit-learn.org/stable/modules/calibration.html}. 访问日期：2026-11-26.
+\bibitem{fdr} statsmodels. statsmodels.stats.multitest.multipletests. \url{https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.multipletests.html}. 访问日期：2026-11-26.
+\end{thebibliography}
+\end{document}

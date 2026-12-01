@@ -1,0 +1,5 @@
+Wolberg, W., Mangasarian, O., Street, N., & Street, W. (1993). Breast Cancer Wisconsin (Diagnostic) [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5DW2B
+License: CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Source: scikit-learn load_breast_cancer bundled copy.
+Changes: exported CSV; added local row_id; recoded malignant=1, benign=0; original patient IDs not included in package copy.
+CSV SHA-256: 7491f473a90008128b4e6af86443d5cf55e744cd9c7417f0dd43ea3dc2f0cf98

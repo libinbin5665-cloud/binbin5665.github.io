@@ -1,0 +1,17 @@
+{
+  "n": 569,
+  "p": 30,
+  "malignant": 212,
+  "benign": 357,
+  "missing": 0,
+  "duplicate_features": 0,
+  "train_n": 455,
+  "test_n": 114,
+  "train_m": 170,
+  "test_m": 42,
+  "train_b": 285,
+  "test_b": 72,
+  "seed": 42,
+  "sha256": "7491f473a90008128b4e6af86443d5cf55e744cd9c7417f0dd43ea3dc2f0cf98",
+  "train_outlier_rows": 135
+}
